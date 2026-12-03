@@ -14,7 +14,7 @@ for(const name of ["panorama-01","panorama-02","panorama-03","panorama-04","pano
  assert.ok(statSync(path).size>5000,"Imagen vacía "+name);
  assert.ok(serviceWorker.includes("./assets/"+name+".webp"),"Imagen no precargada en PWA: "+name);
 }
-for(const f of ["app.js","experience.js","experience.css","model.js","components.js","plant3d.js","reports.js","style.css","index.html"])assert.ok(serviceWorker.includes("./"+f),"Archivo no precargado: "+f);
+for(const f of ["app.js","experience.js","experience.css","home-guide.js","home-guide.css","model.js","components.js","plant3d.js","reports.js","style.css","index.html"])assert.ok(serviceWorker.includes("./"+f),"Archivo no precargado: "+f);
 assert.ok(experience.includes('closest("button[data-explain]")'),"La ayuda no restringe los clics a botones explícitos");
 assert.ok(!experience.includes("el.dataset.explain=t;"),"El contenedor de formulario aún activa la ayuda");
 assert.ok(experience.includes("closeEdu(false)"),"El panel no se cierra sin robar foco");
@@ -22,3 +22,9 @@ assert.ok(app.includes('a.code==="COMMUNICATION_LOSS"'),"Las comunicaciones no r
 assert.ok(model.includes("runRegressionTests"),"Falta suite de regresión");
 for(const term of [/\bUNAD\b/i,/Proyecto de Ingeniería/i,/\basignatura\b/i])assert.doesNotMatch(html,term);
 console.log("AUDITORÍA ESTÁTICA: IDs únicos, rutas, 11 imágenes WebP, PWA, eventos, navegaciones y política de simulación: OK");
+
+const guide=read("home-guide.js");
+for(const key of ["ipse.gov.co","minvivienda.gov.co","iea.org","quality","Desalinización para dummies","La problemática que se aborda"])assert.ok(guide.includes(key),"Falta contenido/fuente: "+key);
+assert.ok(experience.includes("heroNext")&&experience.includes("heroPrev"),"Faltan controles manuales del carrusel");
+assert.ok(guide.includes("aria-modal"),"El diálogo educativo carece de semántica accesible");
+console.log("AUDITORÍA DE DIVULGACIÓN: fuentes, paneles y carrusel: OK");
