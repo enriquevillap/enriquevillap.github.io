@@ -79,7 +79,10 @@ export async function mountPlant3D(mount,onSelect=()=>{}){
  cyl(tank,[12,4.8,-2],2.2,2.2,6.5,stainless,64);
  cyl(tank,[12,8.1,-2],2.18,2.18,.18,chrome,64);
  cyl(tank,[12,1.45,-2],2.21,2.21,.25,aluminum,64);
- const tankWater=cyl(tank,[12,3.3,-2],1.96,1.96,3.9,glass,48);tankWater.visible=false;
+ // Indicador exterior de nivel: antes el agua estaba oculta detrás del cilindro opaco.
+ const tankGaugeBack=cube(tank,[14.47,4.55,-2],[.12,5.6,.55],navy);
+ const tankGaugeFill=cube(tank,[14.59,4.55,-2],[.13,5.6,.46],turquoise);
+ tankGaugeBack.castShadow=false;tankGaugeFill.castShadow=false;
  for(let y=2;y<7;y+=.55){torus(tank,[12,y,-2],2.205,.028,chrome,[Math.PI/2,0,0]);}
  for(let y=2;y<=7;y+=.65){cube(tank,[14.23,y,-2],[.14,.035,.38],aluminum);}
  pathPipe(tank,[[10.5,8.2,-2],[11.5,8.5,-2],[11.5,8.3,-1.5]],.08,bluePipe);
@@ -118,7 +121,7 @@ export async function mountPlant3D(mount,onSelect=()=>{}){
  function animate(time){if(disposed)return;frame=requestAnimationFrame(animate);if(!visibility)return;if(time-lastRender<28)return;lastRender=time;
  seaMesh.material.uniforms.uTime.value=time*.001;
  if(autorotate)az+=.0013;
- if(result){const t=THREE.MathUtils.clamp(result.tankLevelNext/100,.01,1);tankWater.scale.y=t;tankWater.position.y=1.8+3.5*t;}
+ if(result){const t=THREE.MathUtils.clamp(result.tankLevelNext/100,0,1);tankGaugeFill.visible=t>0;tankGaugeFill.scale.y=Math.max(t,.001);tankGaugeFill.position.y=1.75+2.8*t;}
  viewpoint();renderer.render(scene,camera);
  }
  frame=requestAnimationFrame(animate);
