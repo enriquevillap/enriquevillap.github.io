@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
 concurrency:
   group: aquaseven-v3-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   validate:
     runs-on: ubuntu-24.04
