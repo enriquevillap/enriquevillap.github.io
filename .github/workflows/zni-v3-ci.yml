@@ -32,6 +32,7 @@ jobs:
           node --check experience.js
           node --check reports.js
           npm test
+          node audit.mjs
       - name: Instalar motor de navegador
         working-directory: desalinizacion-zni/v3
         run: |
