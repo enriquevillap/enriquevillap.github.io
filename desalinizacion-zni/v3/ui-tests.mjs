@@ -80,7 +80,32 @@ try{
  assert.match(await page.locator("#eduTitle").innerText(),/Nivel del tanque/i);
  await page.locator("#eduClose").click();
  console.log("PASS sensores con gauge, tendencia y explicación para principiantes");
+ // REGRESIÓN: los clics sobre el selector no deben abrir el panel explicativo.
  await page.locator('[data-view="simulate"]').click();
+ assert.equal(await page.locator("#eduPanel").isHidden(),true);
+ await page.locator("#scenario").click();
+ assert.equal(await page.locator("#eduPanel").isHidden(),true,"Seleccionar no puede abrir la ayuda");
+ await page.selectOption("#scenario","V02");
+ assert.equal(await page.locator("#irradiance").inputValue(),"400");
+ await page.locator("#run").click();
+ assert.match(await page.locator("#resultBlock").innerText(),/ENERGY_LIMIT/);
+ await page.locator('.learn-trigger[data-explain="scenario"]').click();
+ assert.equal(await page.locator("#eduPanel").isVisible(),true,"La ayuda debe seguir disponible");
+ await page.locator("#scenario").click();
+ assert.equal(await page.locator("#eduPanel").isHidden(),true,"Interactuar con formulario debe cerrar la ayuda");
+ await page.selectOption("#scenario","V04");
+ assert.equal(await page.locator("#feedSalinity").inputValue(),"50");
+ await page.locator("#run").click();
+ assert.match(await page.locator("#resultBlock").innerText(),/HIGH_SALINITY/);
+ assert.equal(await page.locator("#eduPanel").isHidden(),true,"Simular no debe reabrir el panel");
+ // Verificación negativa: casillas, campos y botones no deben propagar la ayuda.
+ await page.locator("#irradiance").fill("1100");
+ await page.locator("#communication").uncheck();
+ assert.equal(await page.locator("#eduPanel").isHidden(),true);
+ await page.locator("#run").click();
+ assert.match(await page.locator("#resultBlock").innerText(),/COMMUNICATION_LOSS/);
+ console.log("PASS regresión: selector, entradas, casillas, escenarios y panel sin bloqueos");
+
  await page.selectOption("#scenario","V09");
  await page.locator("#run").click();
  await page.locator('[data-view="control"]').click();
@@ -106,6 +131,25 @@ try{
  await page.locator("#runTests").click();
  assert.match(await page.locator("#testResults").innerText(),/24 \/ 24/);
  console.log("PASS umbrales y pruebas embebidas");
+ // AUDITORÍA: los paquetes y la sincronización deben respetar umbrales configurados.
+ await page.locator("#th-latencyMax").fill("500");
+ await page.locator("#saveThresholds").click();
+ await page.locator('[data-view="simulate"]').click();
+ await page.selectOption("#scenario","V01");
+ await page.locator("#run").click();
+ assert.match(await page.locator("#resultBlock").innerText(),/COMMUNICATION_LOSS/);
+ await page.locator('[data-view="iot"]').click();
+ await page.waitForFunction(()=>document.querySelector("#packetLog").textContent.includes("RETENIDO"),null,{timeout:10000});
+ const pendingBefore=await page.locator("#queueStatus").innerText();
+ assert.match(pendingBefore,/eventos pendientes/);
+ let warning="";
+ page.once("dialog",dialog=>{warning=dialog.message();dialog.accept()});
+ await page.locator("#syncQueue").click();
+ assert.match(warning,/sin fallas virtuales de comunicación/i);
+ assert.equal(await page.locator("#queueStatus").innerText(),pendingBefore);
+ await page.locator('[data-view="settings"]').click();
+ await page.locator("#restoreThresholds").click();
+ console.log("PASS umbrales de comunicación coherentes con mensajes y cola IoT");
  await page.locator('[data-view="plant"]').click();
  await page.waitForFunction(()=>!!document.querySelector("#plant3dMount canvas"),null,{timeout:45000});
  await page.screenshot({path:"v3-planta3d.png",fullPage:true});
@@ -115,6 +159,8 @@ try{
  await page.locator("#sceneZoomIn").click();
  await page.locator("#sceneRotate").click();
  assert.equal(await page.locator("#sceneRotate").getAttribute("aria-pressed"),"true");
+ await page.locator("#sceneReset").click();
+ assert.equal(await page.locator("#sceneRotate").getAttribute("aria-pressed"),"false");
  await page.locator("#modePhoto").click();
  assert.equal(await page.locator("#photoReference").isVisible(),true);
  assert.equal(await page.locator("#modePhoto").getAttribute("aria-pressed"),"true");
@@ -130,11 +176,35 @@ try{
  await page.locator("#mode3d").click();
  console.log("PASS planta 3D, vista general ficticia, ojo de águila y puntos pedagógicos");
  await page.setViewportSize({width:390,height:844});
+ await page.locator("#mobileMenu").click();
  await page.locator('[data-view="home"]').click();
  const mobile=await page.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:innerWidth}));
  assert.ok(mobile.width<=mobile.viewport+4,JSON.stringify(mobile));
  await page.screenshot({path:"v3-movil.png",fullPage:true});
- console.log("PASS viewport móvil sin desbordamiento");
+ await page.locator("#mobileMenu").click();
+ assert.equal(await page.locator(".sidebar").evaluate(el=>el.classList.contains("open")),true);
+ await page.locator('[data-view="simulate"]').click();
+ assert.equal(await page.locator("#view-simulate").isVisible(),true);
+ assert.equal(await page.locator(".sidebar").evaluate(el=>el.classList.contains("open")),false);
+ await page.locator("#scenario").click();
+ assert.equal(await page.locator("#eduPanel").isHidden(),true);
+ await page.selectOption("#scenario","V06");
+ assert.equal(await page.locator("#communication").isChecked(),false);
+ console.log("PASS móvil: menú y selector de escenarios sin panel invasivo");
+ // Verificación del shell sin red: la aplicación sigue disponible con service worker.
+ await page.evaluate(()=>navigator.serviceWorker.ready);
+ await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller),null,{timeout:30000});
+ await page.context().setOffline(true);
+ try{
+  await page.reload({waitUntil:"domcontentloaded",timeout:15000});
+  await page.locator("#kState").waitFor({timeout:10000});
+  await page.locator("#mobileMenu").click();
+  await page.locator('[data-view="simulate"]').click();
+  await page.selectOption("#scenario","V02");
+  assert.equal(await page.locator("#irradiance").inputValue(),"400");
+  assert.equal(await page.locator("#eduPanel").isHidden(),true);
+ } finally {await page.context().setOffline(false)}
+ console.log("PASS PWA sin conexión: navegación, escenarios y aplicación disponibles");
  assert.deepEqual(errors,[],"Errores de navegador: "+errors.join(" | "));
  console.log("ALL UI SMOKE TESTS PASS");
 }finally{await browser.close();await new Promise(resolve=>server.close(resolve))}
