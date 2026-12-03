@@ -1,4 +1,5 @@
 /* AquaSeven V3 · capa didáctica y visual. Ningún mensaje representa telemetría física. */
+import {setupHomeGuide} from "./home-guide.js";
 const ASSETS="./assets/";
 const PANORAMAS=["panorama-01.webp","panorama-02.webp","panorama-03.webp","panorama-04.webp","panorama-05.webp","panorama-06.webp","panorama-07.webp"];
 const POSITION={
@@ -48,9 +49,9 @@ let app=null,selectedImage=-1,cycle=null,packetTimer=null,packetEvents=[],packet
 let iotMode="logic",plantMode="3d",lastFocus=null,hotspotMode=false;
 const safeNumber=v=>Number.isFinite(Number(v))?Number(v).toLocaleString("es-CO",{maximumFractionDigits:3}):String(v??"—");
 function fallbackHero(i){return ["linear-gradient(115deg,#006b9a,#27c6c1 48%,#83e4d9)","linear-gradient(115deg,#00577d,#3bc5b0 48%,#a4e9d0)","linear-gradient(115deg,#13598c,#31b9d9 48%,#69e1d0)","linear-gradient(115deg,#0c7388,#78e2d2 48%,#3a95b0)","linear-gradient(115deg,#0d597f,#51bdc7 48%,#aedfb4)","linear-gradient(115deg,#135f83,#2ab7ae 48%,#58c7dc)","linear-gradient(115deg,#134f76,#32a1be 48%,#75e6d9)"][i]}
-function changeHero(){
+function changeHero(step=1){
  const hero=document.querySelector(".hero-water");if(!hero)return;
- selectedImage=(selectedImage+1)%PANORAMAS.length;
+ selectedImage=(selectedImage+step+PANORAMAS.length)%PANORAMAS.length;
  hero.style.backgroundImage='linear-gradient(90deg,rgba(8,77,96,.15),rgba(7,122,142,.05)),url("'+ASSETS+PANORAMAS[selectedImage]+'")';
  hero.style.backgroundColor=["#58b7c3","#41a4b2","#68bacc","#60cbc1","#418fab","#57babe","#358ba2"][selectedImage];
  hero.dataset.slide=String(selectedImage+1);
@@ -98,9 +99,15 @@ function addExplainable(){
   btn.setAttribute("aria-label","Explicación sencilla de "+TOPICS[t][0]);
   el.append(btn);
  }
+ const knowledge=create("div","hero-knowledge");
  const help=create("button","hero-learn","¿Qué es AquaSeven?");
- help.type="button";help.dataset.explain="scenario";
- document.querySelector(".hero-copy")?.append(help);
+ help.type="button";help.dataset.guideOpen="about";
+ knowledge.append(help);
+ for(const [key,name] of [["dummies","Desalinización para dummies"],["problem","La problemática que se aborda"]]){
+  const button=create("button","hero-guide",name);
+  button.type="button";button.dataset.guideOpen=key;knowledge.append(button);
+ }
+ document.querySelector(".hero-copy")?.append(knowledge);
 }
 const HOTSPOTS=[
  ["intake","Captación",9,74],["pump","Bombeo",22,42],["filter","Filtros",35,41],["ro","Ósmosis",52,41],["tank","Tanque",72,40],["solar","Solar",88,26],["brine","Salmuera",75,74],["controller","Control",49,15],["gateway","Gateway IoT",62,16]
@@ -237,9 +244,19 @@ export function installExperience(api){
    closeEdu(false);
  });
  const hero=document.querySelector(".hero");
- if(hero){const indicator=create("span","hero-position","1 / 7");indicator.id="heroPosition";hero.append(indicator)}
+ if(hero){
+  const controls=create("div","hero-carousel");
+  controls.setAttribute("role","group");controls.setAttribute("aria-label","Cambiar imágenes de panorama general");
+  const prev=create("button","","‹");prev.type="button";prev.id="heroPrev";prev.setAttribute("aria-label","Imagen anterior");
+  const indicator=create("span","hero-position","1 / 7");indicator.id="heroPosition";indicator.setAttribute("aria-live","polite");
+  const next=create("button","","›");next.type="button";next.id="heroNext";next.setAttribute("aria-label","Imagen siguiente");
+  controls.append(prev,indicator,next);hero.append(controls);
+  const advance=delta=>{changeHero(delta);window.clearInterval(cycle);cycle=window.setInterval(navSlide,15000)};
+  prev.addEventListener("click",()=>advance(-1));next.addEventListener("click",()=>advance(1));
+ }
  changeHero();
  cycle=window.setInterval(navSlide,15000);
+ const guide=setupHomeGuide({navigate:api.navigate});
  document.addEventListener("click",syncComponentSelect);
  return {
   onView(view,prior){
