@@ -29,6 +29,32 @@ try{
 
  assert.equal(await page.locator("#heroPosition").innerText(),"1 / 7");
  assert.match(await page.locator(".hero-water").evaluate(el=>getComputedStyle(el).backgroundImage),/panorama-01/);
+ await page.locator("#heroNext").click();
+ assert.equal(await page.locator("#heroPosition").innerText(),"2 / 7");
+ await page.locator("#heroPrev").click();
+ assert.equal(await page.locator("#heroPosition").innerText(),"1 / 7");
+ await page.locator('button[data-guide-open="about"]').click();
+ assert.equal(await page.locator("#guideOverlay").isVisible(),true);
+ assert.match(await page.locator("#guideTitle").innerText(),/Qué es AquaSeven/);
+ assert.equal(await page.locator(".guide-module").count(),9);
+ assert.match(await page.locator("#guideBody").innerText(),/Cabina de control/);
+ await page.locator("#guideClose").click();
+ assert.equal(await page.locator("#guideOverlay").isHidden(),true);
+ await page.locator('button[data-guide-open="dummies"]').click();
+ assert.match(await page.locator("#guideTitle").innerText(),/Desalinización para dummies/);
+ assert.equal(await page.locator(".guide-step").count(),6);
+ assert.equal(await page.locator(".guide-illustration svg").count(),1);
+ assert.match(await page.locator("#guideBody").innerText(),/35 L/);
+ await page.keyboard.press("Escape");
+ assert.equal(await page.locator("#guideOverlay").isHidden(),true);
+ await page.locator('button[data-guide-open="problem"]').click();
+ assert.match(await page.locator("#guideBody").innerText(),/1.664/);
+ assert.match(await page.locator("#guideBody").innerText(),/30,7 %/);
+ assert.match(await page.locator("#guideBody").innerText(),/78 %/);
+ assert.equal(await page.locator("#guideBody a[href*='ipse.gov.co']").count(),2);
+ assert.equal(await page.locator("#guideBody a[href*='minvivienda.gov.co']").count()>=2,true);
+ await page.locator("#guideClose").click();
+ console.log("PASS portada: carrusel manual, tres guías, gráfico, nueve módulos y fuentes oficiales");
  const imgResponse=await page.request.get(new URL("/assets/planta-general.webp",page.url()).href);
  assert.equal(imgResponse.status(),200);
  assert.match(imgResponse.headers()["content-type"],/image\/webp/);
@@ -39,6 +65,14 @@ try{
  await page.locator('[data-view="control"]').click();
  await page.locator('[data-view="home"]').click();
  assert.equal(await page.locator("#heroPosition").innerText(),"2 / 7");
+ // Navegación desde la guía al laboratorio y regreso a portada.
+ await page.locator('button[data-guide-open="dummies"]').click();
+ await page.locator('#guideBody [data-guide-target="simulate"]').click();
+ assert.equal(await page.locator("#view-simulate").isVisible(),true);
+ assert.equal(await page.locator("#guideOverlay").isHidden(),true);
+ await page.locator('[data-view="home"]').click();
+ assert.equal(await page.locator("#heroPosition").innerText(),"3 / 7");
+ console.log("PASS guía formativa: navegación directa al laboratorio y retorno con imagen nueva");
  console.log("PASS siete panoramas originales, cambio al regresar, panel pedagógico y WebP local");
  console.log("PASS home, identidad Caribe y ausencia de textos institucionales");
  await page.locator('[data-view="control"]').click();
