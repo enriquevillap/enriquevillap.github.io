@@ -176,6 +176,7 @@ try{
  await page.locator("#mode3d").click();
  console.log("PASS planta 3D, vista general ficticia, ojo de águila y puntos pedagógicos");
  await page.setViewportSize({width:390,height:844});
+ await page.locator("#mobileMenu").click();
  await page.locator('[data-view="home"]').click();
  const mobile=await page.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:innerWidth}));
  assert.ok(mobile.width<=mobile.viewport+4,JSON.stringify(mobile));
