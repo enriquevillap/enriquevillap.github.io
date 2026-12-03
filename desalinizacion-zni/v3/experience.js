@@ -75,9 +75,12 @@ function explain(kind,id){
  $("eduPanel").hidden=false;$("eduPanel").setAttribute("aria-hidden","false");
  $("eduClose").focus();
 }
-function closeEdu(){
- $("eduPanel").hidden=true;$("eduPanel").setAttribute("aria-hidden","true");
- lastFocus?.focus?.();
+function closeEdu(restoreFocus=true){
+ const panel=$("eduPanel");
+ if(panel.hidden)return;
+ panel.hidden=true;panel.setAttribute("aria-hidden","true");
+ if(restoreFocus&&lastFocus?.isConnected)lastFocus.focus();
+ lastFocus=null;
 }
 function divHTML(x){const d=document.createElement("div");d.innerHTML=x.trim();return d.firstElementChild}
 function createPanel(){
@@ -89,11 +92,11 @@ function addExplainable(){
  const types=[["kState","state"],["kPower","power"],["kPermeate","permeate"],["kTank","tank"],["scenario","scenario"]];
  for(const [id,t] of types){
   const el=$(id)?.closest(".metric")||$(id)?.closest(".surface");
-  if(!el||el.dataset.explain)return;
+  if(!el||el.querySelector('.learn-trigger[data-explain="'+t+'"]'))continue;
   const btn=create("button","learn-trigger","¿Qué significa?");
   btn.type="button";btn.dataset.explain=t;
   btn.setAttribute("aria-label","Explicación sencilla de "+TOPICS[t][0]);
-  el.append(btn);el.dataset.explain=t;
+  el.append(btn);
  }
  const help=create("button","hero-learn","¿Qué es AquaSeven?");
  help.type="button";help.dataset.explain="scenario";
@@ -141,7 +144,7 @@ function simulatePackets(){
  const connected=app.isConnected?.()!==false;
  const delay=Number(app.delay?.()??0);
  const percent=Number(app.completeness?.()??100);
- const blocked=!connected||delay>10000||percent<50;
+ const blocked=!connected; // El estado procede de los umbrales del motor, no de límites duplicados aquí.
  const event={seq:packetNum,source,status:blocked?"RETENIDO":"ENTREGADO",detail:blocked?"Cola virtual por enlace no disponible":"Sensor → gateway → panel",time:new Date().toLocaleTimeString("es-CO")};
  packetEvents.unshift(event);packetEvents=packetEvents.slice(0,7);
  const lines=$("packetLog");
@@ -220,12 +223,19 @@ function syncComponentSelect(event){
  }
  const sensor=event.target.closest("[data-sensor]");
  if(sensor&&SENSOR_EXPLAIN[sensor.dataset.sensor])explain("sensor",sensor.dataset.sensor);
- const topic=event.target.closest("[data-explain]");
+ // La ayuda solo responde a un botón explícito; jamás a selectores o contenedores.
+ const topic=event.target.closest("button[data-explain]");
  if(topic&&TOPICS[topic.dataset.explain])explain("topic",topic.dataset.explain);
 }
 export function installExperience(api){
  app=api;
  createPanel();addExplainable();mountPlantModes();mountIotViews();
+ // Un panel informativo no debe bloquear la edición de un formulario ni cambiar el foco.
+ document.addEventListener("pointerdown",event=>{
+  const panel=$("eduPanel");
+  if(!panel.hidden&&!panel.contains(event.target)&&!event.target.closest("button[data-explain],button[data-component],button[data-sensor]"))
+   closeEdu(false);
+ });
  const hero=document.querySelector(".hero");
  if(hero){const indicator=create("span","hero-position","1 / 7");indicator.id="heroPosition";hero.append(indicator)}
  changeHero();
@@ -233,6 +243,7 @@ export function installExperience(api){
  document.addEventListener("click",syncComponentSelect);
  return {
   onView(view,prior){
+   closeEdu(false);
    if(view==="home"&&prior!=="home")changeHero();
   },
   inspectComponent(id){if(DESCRIPTIONS[id])explain("component",id)},
