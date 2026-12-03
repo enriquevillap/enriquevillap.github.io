@@ -4,6 +4,7 @@ on:
     branches:
       - feature/desalinizacion-zni-v3-caribe-premium
       - feature/aquaseven-v3-experiencia-educativa-iot-mapas
+      - fix/aquaseven-v3-ui-auditoria-20261202
     paths:
       - 'desalinizacion-zni/v3/**'
       - '.github/workflows/zni-v3-ci.yml'
