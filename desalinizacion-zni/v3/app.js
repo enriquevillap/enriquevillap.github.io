@@ -140,9 +140,9 @@ $("saveThresholds").onclick=()=>{try{const v={};for(const [id] of thresholdField
 $("restoreThresholds").onclick=()=>{try{localStorage.removeItem(KEYS.thresholds);state.thresholds=validateThresholds();for(const [id] of thresholdFields)$("th-"+id).value=state.thresholds[id];$("thresholdMsg").textContent="Valores de referencia restaurados."}catch(e){$("thresholdMsg").textContent=e.message}};
 $("runTests").onclick=()=>{const r=runRegressionTests();$("testResults").innerHTML='<div class="subtle-panel"><strong>'+r.passed+' / '+r.total+' pruebas</strong>'+r.checks.map(t=>'<p>'+esc((t.pass?"✓ ":"✕ ")+t.name)+'</p>').join("")+'</div>'};
 $("queueExport").onclick=()=>download("aquaseven-cola.json",JSON.stringify(state.queue,null,2),"application/json");
-$("syncQueue").onclick=()=>{if(!state.current.communication){alert("Ejecute primero un escenario con comunicación virtual disponible.");return}state.queue.forEach(q=>q.status="Sincronizado virtualmente");save();render()};
+$("syncQueue").onclick=()=>{if(state.current.alarms.some(a=>a.code==="COMMUNICATION_LOSS")){alert("Ejecute primero un escenario sin fallas virtuales de comunicación.");return}state.queue.forEach(q=>q.status="Sincronizado virtualmente");save();render()};
 $("plantSelect").onchange=()=>selectComponent($("plantSelect").value);
-$("sceneReset").onclick=()=>state.scene?.reset?.();
+$("sceneReset").onclick=()=>{state.scene?.reset?.();$("sceneRotate").setAttribute("aria-pressed","false")};
 $("sceneRotate").onclick=()=>{const active=$("sceneRotate").getAttribute("aria-pressed")!=="true";$("sceneRotate").setAttribute("aria-pressed",String(active));state.scene?.rotate?.(active)};
 $("sceneZoomIn").onclick=()=>state.scene?.zoom?.(-1);
 $("sceneZoomOut").onclick=()=>state.scene?.zoom?.(1);
@@ -155,7 +155,7 @@ experience=installExperience({
  readComponent(id){const c=COMPONENTS[id];return c?c.measures.map(([label,key,unit,,precision])=>label+": "+display(key,unit,precision)).join(" · "):""},
  readSensor(id){const d=SENSOR_DEFINITIONS.find(x=>x[0]===id);return d?d[1]+": "+display(d[2],d[3],2):""},
  readTopic(id){const map={state:["state",""],power:["usefulPower","kW"],permeate:["permeate","m³/h"],tank:["tankLevelNext","%"]};const pair=map[id];return pair?display(...pair,2):"Cambia los parámetros y ejecuta un escenario para estudiar el resultado."},
- isConnected(){return state.current.communication},
+ isConnected(){return !state.current.alarms.some(a=>a.code==="COMMUNICATION_LOSS")},
  delay(){return state.current.latency},
  completeness(){return state.current.completeness},
  labels:Object.fromEntries(Object.entries(COMPONENTS).map(([k,v])=>[k,v.name]))
