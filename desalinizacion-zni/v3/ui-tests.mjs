@@ -198,6 +198,7 @@ try{
  try{
   await page.reload({waitUntil:"domcontentloaded",timeout:15000});
   await page.locator("#kState").waitFor({timeout:10000});
+  await page.locator("#mobileMenu").click();
   await page.locator('[data-view="simulate"]').click();
   await page.selectOption("#scenario","V02");
   assert.equal(await page.locator("#irradiance").inputValue(),"400");
