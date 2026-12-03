@@ -158,5 +158,6 @@ experience=installExperience({
  isConnected(){return !state.current.alarms.some(a=>a.code==="COMMUNICATION_LOSS")},
  delay(){return state.current.latency},
  completeness(){return state.current.completeness},
- labels:Object.fromEntries(Object.entries(COMPONENTS).map(([k,v])=>[k,v.name]))
+ labels:Object.fromEntries(Object.entries(COMPONENTS).map(([k,v])=>[k,v.name])),
+ navigate(view){setView(view)}
 });

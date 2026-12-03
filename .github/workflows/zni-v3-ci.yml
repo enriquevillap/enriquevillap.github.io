@@ -5,6 +5,7 @@ on:
       - feature/desalinizacion-zni-v3-caribe-premium
       - feature/aquaseven-v3-experiencia-educativa-iot-mapas
       - fix/aquaseven-v3-ui-auditoria-20261202
+      - feature/aquaseven-v3-guia-visual-comunidad-20261202
     paths:
       - 'desalinizacion-zni/v3/**'
       - '.github/workflows/zni-v3-ci.yml'
@@ -30,6 +31,7 @@ jobs:
           node --check components.js
           node --check plant3d.js
           node --check experience.js
+          node --check home-guide.js
           node --check reports.js
           npm test
           node audit.mjs
