@@ -6,6 +6,7 @@ on:
       - feature/aquaseven-v3-experiencia-educativa-iot-mapas
       - fix/aquaseven-v3-ui-auditoria-20261202
       - feature/aquaseven-v3-guia-visual-comunidad-20261202
+      - feature/aquaseven-v3-monitoring-analytics-20261204
     paths:
       - 'desalinizacion-zni/v3/**'
       - '.github/workflows/zni-v3-ci.yml'
@@ -33,6 +34,7 @@ jobs:
           node --check experience.js
           node --check home-guide.js
           node --check reports.js
+          node --check monitoring.js
           npm test
           node audit.mjs
       - name: Instalar motor de navegador
