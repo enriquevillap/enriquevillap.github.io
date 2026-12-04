@@ -9,7 +9,7 @@ const type={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=u
 const server=http.createServer(async(req,res)=>{
  const route=new URL(req.url,"http://localhost").pathname;
  const name=route==="/"?"/index.html":route;
- if(!(/^\/(?:index\.html|style\.css|experience\.css|home-guide\.css|app\.js|experience\.js|home-guide\.js|model\.js|reports\.js|components\.js|plant3d\.js|sw\.js|icon\.svg|manifest\.webmanifest)$/.test(name)||/^\/assets\/(?:panorama-0[1-7]|planta-general|planta-aerea|iot-mapa|iot-realista)\.webp$/.test(name))){res.writeHead(404);res.end("not found");return}
+ if(!(/^\/(?:index\.html|style\.css|experience\.css|home-guide\.css|monitoring\.css|app\.js|experience\.js|home-guide\.js|monitoring\.js|model\.js|reports\.js|components\.js|plant3d\.js|sw\.js|icon\.svg|manifest\.webmanifest)$/.test(name)||/^\/assets\/(?:panorama-0[1-7]|planta-general|planta-aerea|iot-mapa|iot-realista)\.webp$/.test(name))){res.writeHead(404);res.end("not found");return}
  try{const b=await readFile(resolve(root,"."+name));res.writeHead(200,{"Content-Type":type[extname(name)]});res.end(b)}
  catch(e){res.writeHead(500);res.end(String(e))}
 });
@@ -153,6 +153,24 @@ try{
  assert.match(await page.locator("#resultBlock").innerText(),/HIGH_SALINITY/);
  await page.locator('[data-view="history"]').click();
  assert.ok(Number(await page.locator("#histCount").innerText())>=2);
+ await page.locator("#monitorSource").selectOption("history");
+ await page.locator("#monitorWindow").selectOption("day");
+ assert.equal(await page.locator("#monitorPlots .monitor-plot").count(),4);
+ assert.equal(await page.locator("#monitorPlot-water svg").count(),1);
+ assert.match(await page.locator("#monitorDisclaimer").innerText(),/HISTORIAL LOCAL/);
+ const svgPromise=page.waitForEvent("download");
+ await page.locator('[data-plot-svg="water"]').click();
+ assert.match((await svgPromise).suggestedFilename(),/water.svg$/);
+ const pngPromise=page.waitForEvent("download");
+ await page.locator('[data-plot-png="energy"]').click();
+ assert.match((await pngPromise).suggestedFilename(),/energy.png$/);
+ await page.locator("#monitorSource").selectOption("demo");
+ await page.locator("#monitorWindow").selectOption("year");
+ assert.match(await page.locator("#monitorDisclaimer").innerText(),/PROYECCIÓN MATEMÁTICA/);
+ const graphCsvPromise=page.waitForEvent("download");
+ await page.locator("#monitorDownloadCsv").click();
+ assert.match((await graphCsvPromise).suggestedFilename(),/demo-year.csv$/);
+ console.log("PASS monitoreo diario y anual: historial, demostración, PNG, SVG y CSV");
  const dl=page.waitForEvent("download");await page.locator("#exportCsv").click();const csv=await dl;assert.match(csv.suggestedFilename(),/aquaseven-historial.csv/);
  await page.reload({waitUntil:"domcontentloaded"});
  await page.locator('[data-view="history"]').click();
