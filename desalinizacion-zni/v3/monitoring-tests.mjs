@@ -14,7 +14,7 @@ for(const period of Object.keys(WINDOWS)){
   assert.doesNotMatch(svg,/NaN|Infinity/);
  }
  const text=csv(series);assert.equal(text.split("\r\n").length,series.bins.length+1);
- console.log("PASS informe ilustrativo "+period+" · "+series.bins.length+" intervalos y cuatro gráficas");
+ console.log("PASS informe ilustrativo "+period+" · "+series.bins.length+" intervalos y "+Object.keys(CHARTS).length+" gráficas");
 }
 const input={...DEFAULTS,duration:1};const result=simulate(input);
 const entry={date:new Date(now-3600000).toISOString(),mode:"INDEPENDIENTE",result,inputs:input};
