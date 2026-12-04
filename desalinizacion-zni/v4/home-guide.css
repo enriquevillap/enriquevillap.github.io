@@ -1,0 +1,59 @@
+
+/* Aula visual 2026. Contenidos nuevos, sin alterar las vistas operativas. */
+.guide-open{overflow:hidden}
+.guide-overlay[hidden]{display:none!important}
+.guide-overlay{position:fixed;inset:0;z-index:450;display:flex;justify-content:center;align-items:center;padding:18px}
+.guide-backdrop{position:absolute;inset:0;background:rgba(4,43,58,.62);backdrop-filter:blur(7px)}
+.guide-sheet{position:relative;z-index:1;width:min(1060px,100%);max-height:min(92vh,980px);background:#fbffff;border:1px solid #c5e7ee;border-radius:23px;box-shadow:0 25px 100px #073c57aa;overflow:auto;color:#17485e;overscroll-behavior:contain}
+.guide-head{background:linear-gradient(125deg,#eaf9fb,#fff);border-bottom:1px solid #d4eced;position:sticky;top:0;z-index:2;display:flex;align-items:flex-start;justify-content:space-between;gap:15px;padding:23px 28px 17px}
+.guide-head h2{color:#0d5571;font-size:clamp(23px,3vw,34px);line-height:1.15;margin:6px 0}
+.guide-head p{font-size:13px;color:#688d9a;margin:0}
+.guide-head button{background:#fff;border:1px solid #d0e7eb;border-radius:11px;padding:9px 13px;color:#246f84;font-size:18px}
+.guide-kicker{font-size:10px;font-weight:900;letter-spacing:.18em;color:#17a1aa}
+.guide-body{padding:22px 28px 35px}
+.guide-lead{display:grid;grid-template-columns:minmax(200px,.95fr) 1.05fr;gap:20px;align-items:center;background:#effaf9;border:1px solid #d1ecec;border-radius:17px;overflow:hidden;padding:12px}
+.guide-scene{display:block;width:100%;max-height:285px;min-height:185px;object-fit:cover;border-radius:12px}
+.guide-lead h3{font-size:clamp(18px,2.3vw,27px);line-height:1.2;margin:0 0 13px;color:#116783}
+.guide-lead p{font-size:14px;line-height:1.75;margin:0;color:#4b7483}
+.guide-section{font-size:20px;color:#0f617d;margin:28px 0 17px;border-bottom:1px solid #d9edef;padding-bottom:10px}
+.guide-modules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.guide-module{padding:17px;background:#f4fbfb;border:1px solid #d6e9ee;border-radius:13px;display:flex;align-items:flex-start;gap:11px}
+.guide-number{flex:0 0 auto;display:inline-grid;place-items:center;background:#d8f3f0;color:#158ba2;font-size:12px;font-weight:900;width:29px;height:29px;border-radius:9px}
+.guide-module h4{font-size:13px;color:#165d74;margin:2px 0 7px}
+.guide-module p,.guide-steps p{margin:0;color:#617f8c;font-size:12px;line-height:1.6}
+.guide-next{margin-top:24px;background:linear-gradient(125deg,#e2f8f8,#edf8fc);border:1px solid #bfe9e9;padding:20px 24px;border-radius:15px}
+.guide-next strong{color:#107c8c}
+.guide-next p{font-size:13px;line-height:1.65;color:#4e7a89}
+.guide-action{padding:11px 15px;color:white;background:#1698ad;border-radius:10px;border:0;font-size:12px;font-weight:800}
+.guide-caveat{font-size:11px;line-height:1.7;color:#78919c;padding:11px 15px;background:#f5fafb;border-left:3px solid #86c4cd;border-radius:7px;margin:16px 0 0}
+.guide-source{font-size:11px;color:#087a9c;text-decoration:underline;word-break:break-word;display:inline-block;margin-top:8px}
+.guide-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.guide-step{position:relative;border:1px solid #cce9eb;background:linear-gradient(145deg,#f8ffff,#eaf7f9);border-radius:13px;padding:16px}
+.guide-step:not(:last-child):after{content:"→";font-size:23px;color:#29a5b1;position:absolute;right:-13px;top:46%;z-index:1}
+.guide-step-icon{font-size:32px;color:#18a1b6;margin-bottom:12px}
+.guide-step strong{display:block;color:#126c80;margin-bottom:8px;font-size:14px}
+.guide-illustration{border:1px solid #cfeaed;border-radius:16px;background:#f5fbfc;padding:16px}
+.guide-illustration svg{display:block;width:100%;height:auto;max-height:210px}
+.guide-illustration p{color:#6a8b98;font-size:12px;margin:7px 0}
+.guide-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.guide-compare article{padding:21px;background:#f1f9f9;border:1px solid #d1ebed;border-radius:14px}
+.guide-compare article.guide-highlight{background:#e1f6f4;border-color:#b2e5df}
+.guide-compare h4{font-size:16px;margin:0 0 10px;color:#0d6e85}
+.guide-compare p{font-size:13px;color:#5e7c88;line-height:1.75}
+.guide-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.guide-stat{border:1px solid #d0e8ed;border-radius:14px;padding:18px 20px;background:#f6fcfc;min-width:0}
+.guide-stat>small{display:block;font-size:10px;font-weight:800;letter-spacing:.07em;color:#2b95a4}
+.guide-stat>strong{display:block;color:#087e96;font-size:clamp(27px,3vw,42px);font-weight:850;margin:7px 0}
+.guide-stat p{line-height:1.65;color:#64808b;font-size:12px}
+.guide-bar{height:17px;border-radius:9px;overflow:hidden;background:#e2f1f3;display:flex;margin:12px 0}
+.guide-bar span{height:100%;display:block}
+.hero-knowledge{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;position:relative;z-index:10}
+.hero-knowledge button{background:rgba(13,85,105,.58);border:1px solid rgba(223,255,250,.75);color:white;cursor:pointer;padding:10px 13px;font-weight:800;font-size:11px;border-radius:10px;backdrop-filter:blur(8px)}
+.hero-knowledge button:hover,.hero-knowledge button:focus-visible{background:#128ea4}
+.hero-carousel{display:flex;align-items:center;gap:8px;position:absolute;right:18px;bottom:15px;z-index:18;background:rgba(8,52,71,.6);border:1px solid rgba(222,249,251,.26);border-radius:99px;padding:5px;backdrop-filter:blur(6px)}
+.hero-carousel button{width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.4);color:white;background:rgba(255,255,255,.13);font-size:19px;cursor:pointer}
+.hero-carousel button:hover,.hero-carousel button:focus-visible{background:#21aabd}
+.hero-carousel #heroPosition{position:static!important;background:none!important;padding:0 7px;min-width:44px;text-align:center;font-size:11px;color:white!important;letter-spacing:.06em}
+@media(max-width:800px){.guide-sheet{max-height:95vh}.guide-modules,.guide-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.guide-lead{grid-template-columns:1fr}.guide-body{padding:16px}.guide-head{padding:18px}.hero-knowledge button{font-size:10px;padding:9px}.hero-carousel{right:10px;bottom:7px}}
+@media(max-width:520px){.guide-overlay{padding:5px}.guide-sheet{max-height:99vh;border-radius:16px}.guide-modules,.guide-steps,.guide-stats,.guide-compare{grid-template-columns:1fr}.guide-step:after{display:none}.guide-scene{max-height:160px;min-height:140px}.hero-carousel{bottom:5px}.hero-knowledge{padding-bottom:52px}}
+@media(prefers-reduced-motion:reduce){.guide-overlay *{scroll-behavior:auto!important}}
