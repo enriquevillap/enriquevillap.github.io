@@ -155,8 +155,10 @@ try{
  assert.ok(Number(await page.locator("#histCount").innerText())>=2);
  await page.locator("#monitorSource").selectOption("history");
  await page.locator("#monitorWindow").selectOption("day");
- assert.equal(await page.locator("#monitorPlots .monitor-plot").count(),4);
+ assert.equal(await page.locator("#monitorPlots .monitor-plot").count(),7);
  assert.equal(await page.locator("#monitorPlot-water svg").count(),1);
+ assert.equal(await page.locator("#monitorPlot-sec svg").count(),1);
+ assert.equal(await page.locator("#monitorPlot-irradiance svg").count(),1);
  assert.match(await page.locator("#monitorDisclaimer").innerText(),/HISTORIAL LOCAL/);
  const svgPromise=page.waitForEvent("download");
  await page.locator('[data-plot-svg="water"]').click();
