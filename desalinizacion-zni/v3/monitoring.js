@@ -4,7 +4,10 @@ export const WINDOWS={day:"Diario · 24 horas",week:"Últimos 7 días",month:"Ú
 export const CHARTS={
  water:{name:"Balance hídrico",keys:["produced","accepted","diverted"],labels:["Permeado producido","Permeado aceptado","Permeado desviado"],unit:"m³"},
  energy:{name:"Generación y demanda eléctrica",keys:["solar","consumption"],labels:["Energía FV utilizable","Energía requerida"],unit:"kWh"},
- quality:{name:"Calidad y presión",keys:["salinity","pressure"],labels:["Salinidad (g/L)","Presión TMP (bar)"],unit:"escala normalizada",norm:true},
+ quality:{name:"Calidad del permeado",keys:["salinity"],labels:["Salinidad del permeado"],unit:"g/L"},
+ pressure:{name:"Presión de operación",keys:["pressure"],labels:["Presión TMP"],unit:"bar"},
+ irradiance:{name:"Recurso solar",keys:["irradiance"],labels:["Irradiancia calculada"],unit:"W/m²"},
+ sec:{name:"Consumo específico de energía",keys:["sec"],labels:["Demanda / volumen aceptado"],unit:"kWh/m³"},
  events:{name:"Frecuencia y alarmas",keys:["runs","alarms"],labels:["Ciclos","Alarmas"],unit:"cantidad"}
 };
 const num=v=>Number.isFinite(Number(v))?Number(v):0;
@@ -18,16 +21,17 @@ const dates=(window,now)=>{
 };
 const key=(d,w)=>w==="day"?d.toISOString().slice(0,13):w==="year"?d.toISOString().slice(0,7):d.toISOString().slice(0,10);
 const label=(d,w)=>w==="day"?d.toISOString().slice(11,16):d.toLocaleDateString("es-CO",w==="year"?{month:"short",timeZone:"UTC"}:{month:"short",day:"2-digit",timeZone:"UTC"});
-const fresh=(d,w)=>({key:key(d,w),label:label(d,w),runs:0,produced:0,accepted:0,diverted:0,solar:0,consumption:0,salinity:0,pressure:0,qualityN:0,pressureN:0,alarms:0,states:{}});
+const fresh=(d,w)=>({key:key(d,w),label:label(d,w),runs:0,produced:0,accepted:0,diverted:0,solar:0,consumption:0,salinity:0,pressure:0,irradiance:0,qualityN:0,pressureN:0,irradianceN:0,alarms:0,states:{}});
 function add(b,r,h){
  b.runs++;b.produced+=num(r.permeate)*h;b.accepted+=num(r.productAccepted)*h;b.diverted+=num(r.divertedPermeate)*h;
  b.solar+=num(r.usefulPower)*h;b.consumption+=num(r.requiredPower)*h;
  if(num(r.permeate)>0){b.salinity+=num(r.permeateSalinity);b.qualityN++}
  if(Number.isFinite(Number(r.tmp))){b.pressure+=num(r.tmp);b.pressureN++}
+ if(Number.isFinite(Number(r.irradiance))){b.irradiance+=num(r.irradiance);b.irradianceN++}
  b.alarms+=Array.isArray(r.alarms)?r.alarms.length:0;
  const state=String(r.state||"UNKNOWN");b.states[state]=(b.states[state]||0)+1;
 }
-const finish=b=>({...b,produced:rd(b.produced),accepted:rd(b.accepted),diverted:rd(b.diverted),solar:rd(b.solar),consumption:rd(b.consumption),salinity:b.qualityN?rd(b.salinity/b.qualityN,3):null,pressure:b.pressureN?rd(b.pressure/b.pressureN,2):null});
+const finish=b=>({...b,produced:rd(b.produced),accepted:rd(b.accepted),diverted:rd(b.diverted),solar:rd(b.solar),consumption:rd(b.consumption),salinity:b.qualityN?rd(b.salinity/b.qualityN,3):null,pressure:b.pressureN?rd(b.pressure/b.pressureN,2):null,irradiance:b.irradianceN?rd(b.irradiance/b.irradianceN,1):null,sec:b.accepted>0?rd(b.consumption/b.accepted,3):null});
 function seriesShell(w,now,source){
  if(!WINDOWS[w])throw Error("Período desconocido");
  const begins=dates(w,now),map=new Map(begins.map(d=>[key(d,w),fresh(d,w)]));
