@@ -39,12 +39,18 @@ jobs:
               && curl -fsSL --max-time 15 "$base/experience.css" -o /tmp/experience.css \
               && curl -fsSL --max-time 15 "$base/home-guide.js" -o /tmp/home-guide.js \
               && curl -fsSL --max-time 15 "$base/home-guide.css" -o /tmp/home-guide.css \
+              && curl -fsSL --max-time 15 "$base/monitoring.js" -o /tmp/monitoring.js \
+              && curl -fsSL --max-time 15 "$base/monitoring.css" -o /tmp/monitoring.css \
               && grep -q 'mountPlant3D' /tmp/3d.js \
               && grep -q 'SENSOR_INFO' /tmp/components.js \
               && grep -q 'PANORAMAS' /tmp/experience.js \
               && grep -q 'heroNext' /tmp/experience.js \
               && grep -q 'Desalinización para dummies' /tmp/home-guide.js \
               && grep -q 'ipse.gov.co' /tmp/home-guide.js \
+              && grep -q 'mountMonitoring' /tmp/monitoring.js \
+              && grep -q 'downloadPng' /tmp/monitoring.js \
+              && grep -q 'monitoringMount' /tmp/v3.html \
+              && grep -q 'monitoring.js' /tmp/app.js \
               && assets_ok; then
               echo "OK: V3 publicada con todos los módulos y sin textos institucionales."
               exit 0
