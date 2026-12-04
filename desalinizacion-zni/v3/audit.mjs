@@ -14,7 +14,7 @@ for(const name of ["panorama-01","panorama-02","panorama-03","panorama-04","pano
  assert.ok(statSync(path).size>5000,"Imagen vacía "+name);
  assert.ok(serviceWorker.includes("./assets/"+name+".webp"),"Imagen no precargada en PWA: "+name);
 }
-for(const f of ["app.js","experience.js","experience.css","home-guide.js","home-guide.css","model.js","components.js","plant3d.js","reports.js","style.css","index.html"])assert.ok(serviceWorker.includes("./"+f),"Archivo no precargado: "+f);
+for(const f of ["app.js","experience.js","experience.css","home-guide.js","home-guide.css","monitoring.js","monitoring.css","model.js","components.js","plant3d.js","reports.js","style.css","index.html"])assert.ok(serviceWorker.includes("./"+f),"Archivo no precargado: "+f);
 assert.ok(experience.includes('closest("button[data-explain]")'),"La ayuda no restringe los clics a botones explícitos");
 assert.ok(!experience.includes("el.dataset.explain=t;"),"El contenedor de formulario aún activa la ayuda");
 assert.ok(experience.includes("closeEdu(false)"),"El panel no se cierra sin robar foco");

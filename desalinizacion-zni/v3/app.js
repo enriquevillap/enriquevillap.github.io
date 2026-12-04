@@ -1,5 +1,6 @@
 import {MODEL_VERSION,DEFAULTS,THRESHOLDS,SCENARIOS,SENSOR_DEFINITIONS,simulate,runRegressionTests,validateThresholds} from "./model.js";
 import {aggregateHistory,reportCsv} from "./reports.js";
+import {mountMonitoring} from "./monitoring.js";
 import {COMPONENTS,SENSOR_INFO} from "./components.js";
 import {installExperience} from "./experience.js";
 const $=id=>document.getElementById(id);
@@ -11,7 +12,7 @@ const KEYS={history:"aquaseven-v3-history",alarms:"aquaseven-v3-alarms",queue:"a
 const read=k=>{try{const v=JSON.parse(localStorage.getItem(k)||"[]");return Array.isArray(v)?v:[]}catch{return []}};
 const loadThresholds=()=>{try{return validateThresholds(JSON.parse(localStorage.getItem(KEYS.thresholds)||"{}"))}catch{return validateThresholds()}};
 const previous=read(KEYS.history);
-let experience=null;
+let experience=null,monitoring=null;
 const state={history:previous,alarms:read(KEYS.alarms),queue:read(KEYS.queue),current:previous.at(-1)?.result||simulate(),thresholds:loadThresholds(),view:"home",component:"ro",sensor:"SOL-01",scene:null,seq:previous.length};
 const save=()=>{try{localStorage.setItem(KEYS.history,JSON.stringify(state.history));localStorage.setItem(KEYS.alarms,JSON.stringify(state.alarms));localStorage.setItem(KEYS.queue,JSON.stringify(state.queue))}catch(e){console.warn("Almacenamiento local no disponible",e)}};
 const fields=[
@@ -99,7 +100,7 @@ $("histCount").textContent=state.history.length;$("histVolume").textContent=fmt(
 $("historyBody").innerHTML=state.history.length?state.history.slice(-150).reverse().map(e=>'<tr><td>'+esc(new Date(e.date).toLocaleString("es-CO"))+'</td><td>'+esc(e.scenario)+'</td><td>'+esc(e.mode||"LEGADO")+'</td><td>'+esc(e.result.state)+'</td><td>'+fmt(e.result.permeate,3)+' m³/h</td><td>'+fmt(e.result.usableEnergy,3)+' kWh</td></tr>').join(""):'<tr><td colspan="6">Sin simulaciones registradas.</td></tr>';
 $("queueStatus").textContent=state.queue.filter(q=>q.status!=="Sincronizado virtualmente").length+" eventos pendientes";
 renderChart("controlChart",["permeate","feedEffective"],"#6ce6c7");renderChart("energyChart",["usefulPower","nominalRequired","requiredPower"],"#25b2bd");
-report();selectComponent(state.component);selectSensor(state.sensor);state.scene?.update?.(r);
+report();monitoring?.render();selectComponent(state.component);selectSensor(state.sensor);state.scene?.update?.(r);
 }
 function selectPlantVisual(photo){
  $("photoReference").hidden=!photo;
@@ -150,7 +151,7 @@ $("sceneZoomOut").onclick=()=>state.scene?.zoom?.(1);
 function connectivity(){$("networkStatus").textContent=navigator.onLine?"Navegador conectado":"Sin internet"}
 window.addEventListener("online",connectivity);window.addEventListener("offline",connectivity);
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(e=>console.warn("PWA",e)));
-renderForms();wire();render();connectivity();
+renderForms();wire();monitoring=mountMonitoring(()=>state.history);render();connectivity();
 experience=installExperience({
  readComponent(id){const c=COMPONENTS[id];return c?c.measures.map(([label,key,unit,,precision])=>label+": "+display(key,unit,precision)).join(" · "):""},
  readSensor(id){const d=SENSOR_DEFINITIONS.find(x=>x[0]===id);return d?d[1]+": "+display(d[2],d[3],2):""},
