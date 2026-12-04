@@ -12,15 +12,18 @@ export const CHARTS={
 };
 const num=v=>Number.isFinite(Number(v))?Number(v):0;
 const rd=(v,d=4)=>Number(v.toFixed(d));
+// Colombia usa UTC-05 sin horario de verano; las ventanas y etiquetas se anclan a Bogotá.
+const OFFSET=5*3600000;
+const local=d=>new Date(d.getTime()-OFFSET);
 const dates=(window,now)=>{
- const n=new Date(now),y=n.getUTCFullYear(),m=n.getUTCMonth(),d=n.getUTCDate();
- if(window==="day")return Array.from({length:24},(_,i)=>new Date(Date.UTC(y,m,d,i)));
- if(window==="year")return Array.from({length:12},(_,i)=>new Date(Date.UTC(y,m-11+i,1)));
- const count=window==="week"?7:30,base=Date.UTC(y,m,d);
+ const n=local(new Date(now)),y=n.getUTCFullYear(),m=n.getUTCMonth(),d=n.getUTCDate();
+ if(window==="day")return Array.from({length:24},(_,i)=>new Date(Date.UTC(y,m,d,i)+OFFSET));
+ if(window==="year")return Array.from({length:12},(_,i)=>new Date(Date.UTC(y,m-11+i,1)+OFFSET));
+ const count=window==="week"?7:30,base=Date.UTC(y,m,d)+OFFSET;
  return Array.from({length:count},(_,i)=>new Date(base-(count-i-1)*86400000));
 };
-const key=(d,w)=>w==="day"?d.toISOString().slice(0,13):w==="year"?d.toISOString().slice(0,7):d.toISOString().slice(0,10);
-const label=(d,w)=>w==="day"?d.toISOString().slice(11,16):d.toLocaleDateString("es-CO",w==="year"?{month:"short",timeZone:"UTC"}:{month:"short",day:"2-digit",timeZone:"UTC"});
+const key=(d,w)=>{const x=local(d).toISOString();return w==="day"?x.slice(0,13):w==="year"?x.slice(0,7):x.slice(0,10)};
+const label=(d,w)=>w==="day"?local(d).toISOString().slice(11,16):local(d).toLocaleDateString("es-CO",w==="year"?{month:"short",timeZone:"UTC"}:{month:"short",day:"2-digit",timeZone:"UTC"});
 const fresh=(d,w)=>({key:key(d,w),label:label(d,w),runs:0,produced:0,accepted:0,diverted:0,solar:0,consumption:0,salinity:0,pressure:0,irradiance:0,qualityN:0,pressureN:0,irradianceN:0,alarms:0,states:{}});
 function add(b,r,h){
  b.runs++;b.produced+=num(r.permeate)*h;b.accepted+=num(r.productAccepted)*h;b.diverted+=num(r.divertedPermeate)*h;
@@ -56,14 +59,14 @@ export function historySeries(history,w="week",now=Date.now()){
  return seal(shell);
 }
 function inputAt(t){
- const d=new Date(t),hour=d.getUTCHours(),day=Math.floor(t/86400000);
+ const d=local(new Date(t)),hour=d.getUTCHours(),day=Math.floor((t-OFFSET)/86400000);
  const solar=Math.max(0,Math.sin(Math.PI*(hour-6)/12))*980*(.87+.1*Math.sin(day*.071));
  return {...DEFAULTS,irradiance:solar,feedSalinity:35+.7*Math.cos(day*.087),temperature:25+1.6*Math.sin(day*.031),duration:1};
 }
 export function demoSeries(w="week",now=Date.now()){
  const shell=seriesShell(w,now,"demo");
  for(let i=0;i<shell.begins.length;i++){
-  const start=shell.begins[i].getTime(),end=w==="day"?start+3600000:i+1<shell.begins.length?shell.begins[i+1].getTime():w==="year"?Date.UTC(shell.begins[i].getUTCFullYear(),shell.begins[i].getUTCMonth()+1,1):start+86400000;
+  const start=shell.begins[i].getTime(),end=w==="day"?start+3600000:i+1<shell.begins.length?shell.begins[i+1].getTime():w==="year"?Date.UTC(local(shell.begins[i]).getUTCFullYear(),local(shell.begins[i]).getUTCMonth()+1,1)+OFFSET:start+86400000;
   const b=shell.map.get(key(shell.begins[i],w));
   for(let t=start;t<end;t+=3600000)add(b,simulate(inputAt(t)),1);
  }
@@ -112,7 +115,7 @@ export function mountMonitoring(historyGetter){
   if(stamp!==lastStamp){cache={};lastStamp=stamp}
   current=src==="demo"?(cache[w]??(cache[w]=demoSeries(w))):historySeries(historyGetter(),w);
   const sum=summary(current),demo=src==="demo";
-  document.getElementById("monitorDisclaimer").textContent=demo?"PROYECCIÓN MATEMÁTICA ILUSTRATIVA: no es telemetría, historial medido ni climatología de San Andrés.":"HISTORIAL LOCAL: solo registra ejecuciones efectuadas por el usuario; no existe monitoreo automático permanente."+(sum.runs?"":" No hay datos en este período.");
+  document.getElementById("monitorDisclaimer").textContent=demo?"PROYECCIÓN MATEMÁTICA ILUSTRATIVA (horario Colombia): no es telemetría, historial medido ni climatología de San Andrés.":"HISTORIAL LOCAL (horario Colombia): solo registra ejecuciones efectuadas por el usuario; no existe monitoreo automático permanente."+(sum.runs?"":" No hay datos en este período.");
   const tiles=[["Ciclos/ejecuciones",formatted(sum.runs,0)],["Permeado aceptado",formatted(sum.accepted,3)+" m³"],["Energía FV calculada",formatted(sum.solar,2)+" kWh"],["Consumo calculado",formatted(sum.consumption,2)+" kWh"],["SEC acumulado",sum.sec===null?"No calculable":formatted(sum.sec,2)+" kWh/m³"],["Alertas",formatted(sum.alarms,0)]];
   document.getElementById("monitorTotals").innerHTML=tiles.map(([k,v])=>'<div><small>'+esc(k)+'</small><strong>'+esc(v)+'</strong></div>').join("");
   for(const k of Object.keys(CHARTS))document.getElementById("monitorPlot-"+k).innerHTML=svgChart(current,k);
