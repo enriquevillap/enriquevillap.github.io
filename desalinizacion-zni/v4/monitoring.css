@@ -1,0 +1,28 @@
+/* AquaSeven V3 — centro de informes y auditoría, paleta de mar de siete colores */
+.monitor-start{padding:17px 0 10px}.monitor-start h2{font-size:22px;color:#0d6783}.monitor-start p{font-size:13px;color:#698694;max-width:950px}
+#monitoringMount{display:block;min-width:0;padding:12px 0 25px}
+.monitor-toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:18px;background:#edf9fb;border:1px solid #c9e7ec;border-radius:15px}
+.monitor-toolbar label{font-size:12px;color:#36778c;font-weight:800}
+.monitor-toolbar select{min-width:175px;max-width:100%;padding:10px 12px;border:1px solid #badde6;border-radius:9px;background:white;color:#245368;font-size:12px}
+.monitor-disclaimer{background:#fff8eb;border:1px solid #f0d6a7;border-left:4px solid #e5ad56;color:#795e2b;padding:15px 17px;margin:13px 0;border-radius:12px;font-size:12px;line-height:1.6}
+.monitor-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:13px 0 21px}
+.monitor-totals>div{border:1px solid #d4e8ec;border-radius:13px;background:#fff;padding:15px 18px}
+.monitor-totals small{font-size:11px;color:#6b8a96;display:block;margin-bottom:7px}
+.monitor-totals strong{display:block;color:#0c7294;font-size:clamp(15px,2vw,22px)}
+.monitor-plots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.monitor-plot{min-width:0;background:#fff;border:1px solid #d7e9ed;border-radius:16px;box-shadow:0 8px 24px #1e82920c;padding:13px}
+.monitor-plot-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 5px 10px;border-bottom:1px solid #e2eef0}
+.monitor-plot-head h3{font-size:14px;color:#176d82;margin:0}
+.monitor-plot-head>div{display:flex;gap:5px}
+.monitor-plot-head button{border:1px solid #b8dce5;border-radius:8px;background:#edfbfb;padding:7px 10px;color:#14758a;font-size:11px;font-weight:800}
+.monitor-graphic{min-height:170px;display:flex;align-items:center}
+.monitor-graphic svg{width:100%;height:auto}
+.monitor-audit{border:1px solid #b9e4e5;padding:20px;margin-top:20px;background:#f4fbfc;border-radius:15px}
+.monitor-audit h3{font-size:17px;color:#116f8a}
+.monitor-audit p{font-size:12px;color:#688b98}
+#monitorChecks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#monitorChecks div{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:#426b7c;background:#fff;border:1px solid #daeef0;border-radius:9px;padding:11px}
+#monitorChecks strong{color:#137c96;text-align:right}
+@media(max-width:1100px){.monitor-plots{grid-template-columns:1fr}}
+@media(max-width:700px){.monitor-totals{grid-template-columns:repeat(2,minmax(0,1fr))}.monitor-toolbar{align-items:stretch}.monitor-toolbar select{flex:1}#monitorChecks{grid-template-columns:1fr}}
+@media print{.sidebar,.footer,.monitor-toolbar,.monitor-plot-head button{display:none!important}.shell{display:block}.view:not(#view-history){display:none!important}#view-history{display:block!important}.monitor-plots{grid-template-columns:1fr 1fr}.monitor-audit{break-inside:avoid}.monitor-plot{break-inside:avoid}}
