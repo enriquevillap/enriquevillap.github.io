@@ -1,4 +1,4 @@
-/* AquaSeven V3: analítica reproducible. Ninguna serie representa medición física. */
+/* AquaSeven V4 · UNAD: analítica reproducible. Ninguna serie representa medición física. */
 import {simulate,DEFAULTS,MODEL_VERSION} from "./model.js";
 export const WINDOWS={day:"Diario · 24 horas",week:"Últimos 7 días",month:"Últimos 30 días",year:"Anual · 12 meses"};
 export const CHARTS={

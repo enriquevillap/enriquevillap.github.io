@@ -2,7 +2,7 @@
 
 Autor: Enrique Villa Pérez · Universidad Nacional Abierta y a Distancia (UNAD).
 
-Producto académico de simulación computacional. Integra escenarios virtuales, balances de agua y sal, reglas de control, indicadores y exportaciones. Los resultados son sintéticos y no certifican potabilidad ni operación física.
+Proyecto académico concluido satisfactoriamente dentro del alcance de simulación computacional documentado. Las verificaciones históricas respaldan el funcionamiento del código recuperado; no constituyen una certificación industrial. Integra escenarios virtuales, balances de agua y sal, reglas de control, indicadores y exportaciones. Los resultados son sintéticos y no certifican potabilidad ni operación física.
 
 ## Accesos
 

@@ -1,4 +1,4 @@
-/* AquaSeven V3 · capa didáctica y visual. Ningún mensaje representa telemetría física. */
+/* AquaSeven V4 · UNAD · capa didáctica y visual. Ningún mensaje representa telemetría física. */
 import {setupHomeGuide} from "./home-guide.js";
 const ASSETS="./assets/";
 const PANORAMAS=["panorama-01.webp","panorama-02.webp","panorama-03.webp","panorama-04.webp","panorama-05.webp","panorama-06.webp","panorama-07.webp"];

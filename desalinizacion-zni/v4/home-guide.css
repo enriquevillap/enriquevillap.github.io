@@ -1,5 +1,5 @@
 
-/* Aula visual 2026. Contenidos nuevos, sin alterar las vistas operativas. */
+/* Aula visual 2026 · UNAD · contenidos educativos. */
 .guide-open{overflow:hidden}
 .guide-overlay[hidden]{display:none!important}
 .guide-overlay{position:fixed;inset:0;z-index:450;display:flex;justify-content:center;align-items:center;padding:18px}

@@ -1,4 +1,4 @@
-// Modelo de simulación: todos los resultados son sintéticos. Sin sensores ni potabilidad certificada.
+// Proyecto académico UNAD — modelo de simulación: todos los resultados son sintéticos. Sin sensores ni potabilidad certificada.
 export const MODEL_VERSION = "3.0.0";
 export const DEFAULTS = Object.freeze({
   irradiance:800, feed:1.2, recovery:0.35, feedSalinity:35, rejection:0.99,
@@ -105,7 +105,7 @@ export function simulate(raw={},previousTankLevel=null,customThresholds={}){
   if(filterBad)alarms.push({code:"FILTER_DP_HIGH",severity:"warning",message:"Caída de presión en filtros elevada"});
   if(tankLow)alarms.push({code:"LOW_TANK",severity:"warning",message:"Almacenamiento por debajo del mínimo"});
   if(tankHigh)alarms.push({code:"HIGH_TANK",severity:"warning",message:"Nivel de tanque sobre umbral de alerta"});
-  // La orden REDUCE_LOAD se refleja en la producción: cierre de la brecha de la versión 1.
+  // La orden REDUCE_LOAD se refleja en la producción: ajuste energético del modelo.
   // Se mantiene el caudal de alimentación como dato nominal disponible, sin fingir un PLC físico.
   const permeate=designPermeate*load;
   const feedEffective=load===0?0:a.feed;

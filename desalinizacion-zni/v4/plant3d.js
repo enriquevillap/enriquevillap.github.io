@@ -79,7 +79,7 @@ export async function mountPlant3D(mount,onSelect=()=>{}){
  cyl(tank,[12,4.8,-2],2.2,2.2,6.5,stainless,64);
  cyl(tank,[12,8.1,-2],2.18,2.18,.18,chrome,64);
  cyl(tank,[12,1.45,-2],2.21,2.21,.25,aluminum,64);
- // Indicador exterior de nivel: antes el agua estaba oculta detrás del cilindro opaco.
+ // Indicador exterior de nivel de almacenamiento virtual.
  const tankGaugeBack=cube(tank,[14.47,4.55,-2],[.12,5.6,.55],navy);
  const tankGaugeFill=cube(tank,[14.59,4.55,-2],[.13,5.6,.46],turquoise);
  tankGaugeBack.castShadow=false;tankGaugeFill.castShadow=false;

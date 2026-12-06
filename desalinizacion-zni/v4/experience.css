@@ -1,5 +1,5 @@
 
-/* AquaSeven V3.1 · experiencia educativa y visual, composición adaptativa. */
+/* AquaSeven V4 · UNAD · experiencia educativa y visual, composición adaptativa. */
 [hidden]{display:none!important}
 .hero-water{background-size:cover!important;background-position:center center!important;transition:background-image .6s ease,background-color .6s ease}
 .hero:after{background:linear-gradient(90deg,rgba(0,63,88,.94),rgba(0,90,113,.67) 47%,rgba(5,102,117,.05))!important}
